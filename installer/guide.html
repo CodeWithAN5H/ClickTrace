@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClickTrace — Setup guide</title>
+    <style>
+      :root {
+        --bg: #07080a;
+        --surface: rgba(21, 25, 30, 0.82);
+        --stroke: rgba(255, 255, 255, 0.09);
+        --stroke-strong: rgba(255, 255, 255, 0.16);
+        --text: #f2f5f4;
+        --text-1: #adb5b3;
+        --text-2: #7c8583;
+        --accent: #8ce0c8;
+        --accent-strong: #a9f2de;
+        --accent-dim: rgba(140, 224, 200, 0.12);
+        --accent-border: rgba(140, 224, 200, 0.32);
+        --amber: #f0b35e;
+        --amber-dim: rgba(240, 179, 94, 0.12);
+        --amber-border: rgba(240, 179, 94, 0.3);
+        --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        --mono: 'Cascadia Code', Consolas, ui-monospace, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        font-family: var(--sans);
+        color: var(--text);
+        background:
+          radial-gradient(90% 60% at 12% 0%, rgba(140, 224, 200, 0.09), transparent 58%),
+          radial-gradient(80% 60% at 95% 100%, rgba(197, 168, 245, 0.07), transparent 60%),
+          var(--bg);
+        -webkit-font-smoothing: antialiased;
+        padding: 38px 20px 64px;
+      }
+      .wrap { max-width: 820px; margin: 0 auto; }
+      .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+      .brand-name { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+      .brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-2); margin-top: 2px; }
+      .eyebrow { font-size: 10.5px; font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+      h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; letter-spacing: -0.035em; font-weight: 650; }
+      .lead { margin: 0 0 22px; font-size: 14px; line-height: 1.6; color: var(--text-1); max-width: 660px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--stroke);
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 50px rgba(0, 0, 0, 0.35);
+      }
+      .info-label { font-size: 10px; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); margin-bottom: 5px; }
+      .path-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .path {
+        flex: 1;
+        min-width: 220px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--accent-strong);
+        background: rgba(7, 8, 10, 0.6);
+        border: 1px solid var(--stroke);
+        border-radius: 10px;
+        padding: 10px 12px;
+        overflow-wrap: anywhere;
+      }
+      .id-row { margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--text-2); }
+      .id-row strong { color: var(--text-1); font-weight: 550; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 9px 14px; border-radius: 10px;
+        border: 1px solid var(--stroke-strong);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.2;
+        cursor: pointer; text-decoration: none; white-space: nowrap;
+        transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        font-family: inherit;
+      }
+      .btn:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.24); }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary {
+        background: linear-gradient(180deg, #98ead4, #7bd4ba);
+        border-color: rgba(140, 224, 200, 0.65);
+        color: #06261f; font-weight: 650;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 22px rgba(90, 190, 165, 0.22);
+      }
+      .btn.primary:hover { background: linear-gradient(180deg, #a9f2de, #8adcc2); }
+      .btn[aria-disabled='true'] { opacity: 0.45; pointer-events: none; }
+      .step { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--stroke); }
+      .step:first-of-type { border-top: none; padding-top: 4px; }
+      .step-num {
+        flex: none; width: 28px; height: 28px; border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--mono); font-size: 12px; font-weight: 600;
+        color: var(--accent); background: var(--accent-dim); border: 1px solid var(--accent-border);
+      }
+      .step-body { flex: 1; min-width: 0; }
+      .step-body h3 { margin: 2px 0 5px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+      .step-body p { margin: 0 0 8px; font-size: 12.8px; line-height: 1.55; color: var(--text-1); }
+      code, .kbd {
+        font-family: var(--mono); font-size: 11.5px;
+        color: var(--accent-strong);
+        background: rgba(140, 224, 200, 0.1);
+        border: 1px solid rgba(140, 224, 200, 0.22);
+        border-radius: 6px; padding: 1px 6px;
+      }
+      .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+      .note {
+        display: flex; gap: 9px; font-size: 12px; line-height: 1.55; color: var(--text-2);
+        padding: 12px 14px; border-radius: 12px;
+        background: var(--amber-dim); border: 1px solid var(--amber-border);
+      }
+      .note strong { color: var(--amber); font-weight: 600; }
+      .center-card { text-align: center; }
+      .center-card h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+      .center-card p { margin: 0 auto 14px; font-size: 13px; line-height: 1.55; color: var(--text-1); max-width: 520px; }
+      .big-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .big-cta .btn { padding: 11px 18px; font-size: 13.5px; }
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+        background: #14211d; border: 1px solid var(--accent-border); color: var(--accent-strong);
+        padding: 9px 15px; border-radius: 999px; font-size: 12.5px;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .footer { margin-top: 20px; font-size: 11px; color: var(--text-2); line-height: 1.6; }
+      .footer a { color: var(--accent); }
+      .warn { color: var(--amber); }
+      @media (max-width: 640px) {
+        h1 { font-size: 26px; }
+        body { padding: 24px 14px 50px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a2026" />
+              <stop offset="1" stop-color="#0a0c0f" />
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="46" height="46" rx="12" fill="url(#g)" stroke="rgba(255,255,255,0.12)" />
+          <path d="M14.5 32.5L24 17.5L34.5 28.5" stroke="#8ce0c8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="14.5" cy="32.5" r="4.2" fill="#f0b35e" />
+          <circle cx="24" cy="17.5" r="4.2" fill="#8ce0c8" />
+          <circle cx="34.5" cy="28.5" r="4.2" fill="#defff4" />
+        </svg>
+        <div>
+          <div class="brand-name">ClickTrace</div>
+          <div class="brand-sub">Local trace memory</div>
+        </div>
+      </div>
+
+      <div class="eyebrow">Setup guide</div>
+      <h1>ClickTrace is installed.</h1>
+      <p class="lead">
+        The extension files are on your PC. Edge and Chrome require one manual, one-time step before an unpacked
+        extension starts working: load the folder below in the browser's extensions page. This takes about 20
+        seconds.
+      </p>
+
+      <div class="card">
+        <div class="info-label">ClickTrace extension folder</div>
+        <div class="path-row">
+          <div class="path" id="ext-path">Loading…</div>
+          <button class="btn" id="copy-path" type="button">Copy folder path</button>
+        </div>
+        <div class="id-row">
+          Extension ID: <strong id="ext-id">—</strong>
+          <span id="id-warning" class="warn" hidden>
+            · Could not compute the ID automatically. The explorer link below may not work until the extension is
+            loaded.</span
+          >
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Open the browser's extensions page</h3>
+            <p>
+              In Microsoft Edge go to <code>edge://extensions</code>. In Chrome go to
+              <code>chrome://extensions</code>.
+            </p>
+            <div class="btn-row">
+              <button class="btn" type="button" data-copy-text="edge://extensions">Copy edge://extensions</button>
+              <button class="btn" type="button" data-copy-text="chrome://extensions">Copy chrome://extensions</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Turn on Developer mode</h3>
+            <p>
+              Use the <strong>Developer mode</strong> switch on the extensions page. In Edge it is in the left
+              sidebar; in Chrome it is in the top-right corner.
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Click “Load unpacked” and pick the extension folder</h3>
+            <p>
+              Select the folder shown at the top of this page. Tip: click <strong>Copy folder path</strong>, then
+              paste it into the folder picker's address bar and press Enter, then click
+              <strong>Select Folder</strong>.
+            </p>
+            <div class="btn-row">
+              <button class="btn" id="copy-path-2" type="button">Copy folder path</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Pin ClickTrace and browse normally</h3>
+            <p>
+              Click the extensions (puzzle) icon in the toolbar and pin <strong>ClickTrace</strong>. The extension
+              now records new pages locally. Reload pages you already have open if you want them recorded.
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h3>Open the explorer</h3>
+            <p>
+              After the extension is loaded, open the full ClickTrace explorer below. You can also use the
+              <strong>ClickTrace Explorer</strong> Start Menu shortcut later.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card center-card">
+        <h2>Ready to explore</h2>
+        <p>
+          The explorer opens in Edge or Chrome. If the browser shows an error, load the folder in step 3 first and
+          try again.
+        </p>
+        <div class="big-cta">
+          <a class="btn primary" id="open-explorer" href="#" target="_blank" rel="noopener">Open ClickTrace Explorer</a>
+          <button class="btn" id="copy-url" type="button">Copy explorer URL</button>
+        </div>
+      </div>
+
+      <div class="note">
+        <span>ℹ️</span>
+        <div>
+          <strong>Keep the folder where it is.</strong> The extension is loaded unpacked from this folder, and the
+          extension ID is tied to the folder path. If you move or delete it, load the extension again. To remove
+          ClickTrace, uninstall it from Windows Settings (Apps) or the Start Menu shortcut, then remove it from the
+          browser's extensions page. Browsing data stays in your browser profile unless you clear it in
+          ClickTrace Settings first.
+        </div>
+      </div>
+
+      <div class="footer">
+        ClickTrace runs fully offline. It has no server, no telemetry and no external API. Permissions requested:
+        <code>tabs</code>, <code>webNavigation</code>, <code>storage</code> — no host permissions and no access to
+        page contents. See <code>docs/PRIVACY.md</code> in the installed docs folder for details.
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="install-info.js"></script>
+    <script>
+      (function () {
+        var info = window.CLICKTRACE_INFO || {};
+        var hasId = typeof info.extensionId === 'string' && info.extensionId.length === 32;
+        var explorerUrl = hasId ? info.explorerUrl : '';
+        var extPath = info.extensionPath || '';
+
+        var pathEl = document.getElementById('ext-path');
+        pathEl.textContent = extPath || 'Extension folder not found.';
+        document.getElementById('ext-id').textContent = hasId ? info.extensionId : 'not available';
+        if (!hasId) document.getElementById('id-warning').hidden = false;
+
+        var toast = document.getElementById('toast');
+        var toastTimer = null;
+        function showToast(text) {
+          toast.textContent = text;
+          toast.classList.add('show');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toast.classList.remove('show');
+          }, 1800);
+        }
+        function copyText(text) {
+          if (!text) return;
+          function fallback() {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var ok = false;
+            try {
+              ok = document.execCommand('copy');
+            } catch (e) {
+              ok = false;
+            }
+            document.body.removeChild(area);
+            showToast(ok ? 'Copied to clipboard' : 'Could not copy — select the text manually');
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              function () {
+                showToast('Copied to clipboard');
+              },
+              fallback
+            );
+          } else {
+            fallback();
+          }
+        }
+
+        document.getElementById('copy-path').addEventListener('click', function () {
+          copyText(extPath);
+        });
+        document.getElementById('copy-path-2').addEventListener('click', function () {
+          copyText(extPath);
+        });
+        document.getElementById('copy-url').addEventListener('click', function () {
+          if (explorerUrl) copyText(explorerUrl);
+          else showToast('Load the extension first, then copy the URL');
+        });
+        var buttons = document.querySelectorAll('[data-copy-text]');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener('click', function (event) {
+            copyText(event.currentTarget.getAttribute('data-copy-text'));
+          });
+        }
+
+        var openLink = document.getElementById('open-explorer');
+        if (explorerUrl) {
+          openLink.href = explorerUrl;
+        } else {
+          openLink.removeAttribute('href');
+          openLink.setAttribute('aria-disabled', 'true');
+        }
+      })();
+    </script>
+  </body>
+</html>

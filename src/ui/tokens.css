@@ -1,0 +1,112 @@
+:root {
+  --bg-0: #07080a;
+  --bg-1: #0b0d10;
+  --bg-2: #111419;
+  --glass: rgba(21, 25, 30, 0.62);
+  --glass-strong: rgba(22, 26, 32, 0.84);
+  --glass-soft: rgba(255, 255, 255, 0.035);
+  --stroke: rgba(255, 255, 255, 0.075);
+  --stroke-strong: rgba(255, 255, 255, 0.14);
+  --text-0: #f2f5f4;
+  --text-1: #adb5b3;
+  --text-2: #7c8583;
+  --text-3: #5a6260;
+  --accent: #8ce0c8;
+  --accent-strong: #a9f2de;
+  --accent-dim: rgba(140, 224, 200, 0.12);
+  --accent-border: rgba(140, 224, 200, 0.32);
+  --amber: #f0b35e;
+  --amber-dim: rgba(240, 179, 94, 0.12);
+  --amber-border: rgba(240, 179, 94, 0.3);
+  --violet: #c5a8f5;
+  --rose: #f29bb5;
+  --danger: #f08a8a;
+  --danger-dim: rgba(240, 138, 138, 0.12);
+  --danger-border: rgba(240, 138, 138, 0.3);
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-xl: 22px;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --ease: cubic-bezier(0.22, 0.8, 0.26, 1);
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-0);
+  background: var(--bg-0);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+}
+
+::selection {
+  background: rgba(140, 224, 200, 0.25);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.17);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
